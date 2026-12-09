@@ -1,5 +1,11 @@
 # Changelog for scure-bip39
 
+## 2.5.0 (2026-12-09)
+
+- Massively simplify types. **Requires typescript 5.7+.** All input and return types
+  have dropped temporary TArg / TRet wrappers, which ensured work on older typescript 5.6.
+- Upgrade noble-hashes to 2.5.0
+
 ## 2.4.0 (2026-08-28)
 
 - Hardening: Unpaired UTF-16 surrogates are now rejected in mnemonics & passphrases. Normal input is unaffected
