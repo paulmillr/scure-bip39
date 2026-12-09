@@ -1,7 +1,7 @@
 /*! scure-bip39 - MIT License (c) 2022 Patricio Palladino, Paul Miller (paulmillr.com) */
 import { pbkdf2, pbkdf2Async } from '@noble/hashes/pbkdf2.js';
 import { sha256, sha512 } from '@noble/hashes/sha2.js';
-import { abytes, anumber, randomBytes, type TArg, type TRet } from '@noble/hashes/utils.js';
+import { abytes, anumber, randomBytes } from '@noble/hashes/utils.js';
 import { pbkdf2 as pbkdf2web, sha512 as sha512web } from '@noble/hashes/webcrypto.js';
 
 // Japanese wordlist
@@ -46,7 +46,7 @@ function normalize(str: string) {
 }
 
 // BIP-39 entropy payloads are 128-256 bits in 32-bit increments, i.e. 16/20/24/28/32 bytes.
-function aentropy(ent: TArg<Uint8Array>) {
+function aentropy(ent: Uint8Array) {
   abytes(ent);
   if (![16, 20, 24, 28, 32].includes(ent.length)) throw new RangeError('invalid entropy length');
 }
@@ -165,11 +165,11 @@ function decodeWords(words: string[], wordlist: string[]): Uint8Array {
  * ])
  * ```
  */
-export function mnemonicToEntropy(mnemonic: string, wordlist: string[]): TRet<Uint8Array> {
+export function mnemonicToEntropy(mnemonic: string, wordlist: string[]): Uint8Array {
   const { words } = normalize(mnemonic);
   const entropy = decodeWords(words, wordlist);
   aentropy(entropy);
-  return entropy as TRet<Uint8Array>;
+  return entropy as Uint8Array;
 }
 
 /**
@@ -192,7 +192,7 @@ export function mnemonicToEntropy(mnemonic: string, wordlist: string[]): TRet<Ui
  * // 'legal winner thank year wave sausage worth useful legal winner thank yellow'
  * ```
  */
-export function entropyToMnemonic(entropy: TArg<Uint8Array>, wordlist: string[]): string {
+export function entropyToMnemonic(entropy: Uint8Array, wordlist: string[]): string {
   aentropy(entropy);
   const words = encodeWords(entropy as Uint8Array, wordlist);
   return words.join(isJapanese(wordlist) ? '\u3000' : ' ');
@@ -248,11 +248,11 @@ const psalt = (passphrase: string) => {
  */
 // BIP-39 seed derivation is independent from mnemonic generation.
 // These helpers normalize the phrase but do not verify checksum or wordlist membership.
-export function mnemonicToSeed(mnemonic: string, passphrase = ''): Promise<TRet<Uint8Array>> {
+export function mnemonicToSeed(mnemonic: string, passphrase = ''): Promise<Uint8Array> {
   return pbkdf2Async(sha512, normalize(mnemonic).nfkd, psalt(passphrase), {
     c: 2048,
     dkLen: 64,
-  }) as Promise<TRet<Uint8Array>>;
+  }) as Promise<Uint8Array>;
 }
 
 /**
@@ -270,11 +270,11 @@ export function mnemonicToSeed(mnemonic: string, passphrase = ''): Promise<TRet<
  * // => new Uint8Array([...64 bytes])
  * ```
  */
-export function mnemonicToSeedSync(mnemonic: string, passphrase = ''): TRet<Uint8Array> {
+export function mnemonicToSeedSync(mnemonic: string, passphrase = ''): Uint8Array {
   return pbkdf2(sha512, normalize(mnemonic).nfkd, psalt(passphrase), {
     c: 2048,
     dkLen: 64,
-  }) as TRet<Uint8Array>;
+  }) as Uint8Array;
 }
 
 /**
@@ -293,12 +293,9 @@ export function mnemonicToSeedSync(mnemonic: string, passphrase = ''): TRet<Uint
  * // => new Uint8Array([...64 bytes])
  * ```
  */
-export function mnemonicToSeedWebcrypto(
-  mnemonic: string,
-  passphrase = ''
-): Promise<TRet<Uint8Array>> {
+export function mnemonicToSeedWebcrypto(mnemonic: string, passphrase = ''): Promise<Uint8Array> {
   return pbkdf2web(sha512web, normalize(mnemonic).nfkd, psalt(passphrase), {
     c: 2048,
     dkLen: 64,
-  }) as Promise<TRet<Uint8Array>>;
+  }) as Promise<Uint8Array>;
 }
