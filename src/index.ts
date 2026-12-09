@@ -165,11 +165,11 @@ function decodeWords(words: string[], wordlist: string[]): Uint8Array {
  * ])
  * ```
  */
-export function mnemonicToEntropy(mnemonic: string, wordlist: string[]): Uint8Array {
+export function mnemonicToEntropy(mnemonic: string, wordlist: string[]): Uint8Array<ArrayBuffer> {
   const { words } = normalize(mnemonic);
   const entropy = decodeWords(words, wordlist);
   aentropy(entropy);
-  return entropy as Uint8Array;
+  return entropy as Uint8Array<ArrayBuffer>;
 }
 
 /**
@@ -248,11 +248,14 @@ const psalt = (passphrase: string) => {
  */
 // BIP-39 seed derivation is independent from mnemonic generation.
 // These helpers normalize the phrase but do not verify checksum or wordlist membership.
-export function mnemonicToSeed(mnemonic: string, passphrase = ''): Promise<Uint8Array> {
+export function mnemonicToSeed(
+  mnemonic: string,
+  passphrase = ''
+): Promise<Uint8Array<ArrayBuffer>> {
   return pbkdf2Async(sha512, normalize(mnemonic).nfkd, psalt(passphrase), {
     c: 2048,
     dkLen: 64,
-  }) as Promise<Uint8Array>;
+  }) as Promise<Uint8Array<ArrayBuffer>>;
 }
 
 /**
@@ -270,11 +273,11 @@ export function mnemonicToSeed(mnemonic: string, passphrase = ''): Promise<Uint8
  * // => new Uint8Array([...64 bytes])
  * ```
  */
-export function mnemonicToSeedSync(mnemonic: string, passphrase = ''): Uint8Array {
+export function mnemonicToSeedSync(mnemonic: string, passphrase = ''): Uint8Array<ArrayBuffer> {
   return pbkdf2(sha512, normalize(mnemonic).nfkd, psalt(passphrase), {
     c: 2048,
     dkLen: 64,
-  }) as Uint8Array;
+  }) as Uint8Array<ArrayBuffer>;
 }
 
 /**
@@ -293,9 +296,12 @@ export function mnemonicToSeedSync(mnemonic: string, passphrase = ''): Uint8Arra
  * // => new Uint8Array([...64 bytes])
  * ```
  */
-export function mnemonicToSeedWebcrypto(mnemonic: string, passphrase = ''): Promise<Uint8Array> {
+export function mnemonicToSeedWebcrypto(
+  mnemonic: string,
+  passphrase = ''
+): Promise<Uint8Array<ArrayBuffer>> {
   return pbkdf2web(sha512web, normalize(mnemonic).nfkd, psalt(passphrase), {
     c: 2048,
     dkLen: 64,
-  }) as Promise<Uint8Array>;
+  }) as Promise<Uint8Array<ArrayBuffer>>;
 }
