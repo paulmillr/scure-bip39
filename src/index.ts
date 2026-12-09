@@ -118,7 +118,7 @@ function encodeWords(entropy: Uint8Array, wordlist: string[]): string[] {
 }
 
 // Reverse of encodeWords: repacks 11-bit indexes into bytes and verifies checksum.
-function decodeWords(words: string[], wordlist: string[]): Uint8Array {
+function decodeWords(words: string[], wordlist: string[]): Uint8Array<ArrayBuffer> {
   awordlist(wordlist);
   const entLen = (words.length / 3) * 4; // every 3 words hold 32 entropy bits + 1 checksum bit
   const bytes = new Uint8Array(entLen + 1); // entropy || checksum byte
@@ -169,7 +169,7 @@ export function mnemonicToEntropy(mnemonic: string, wordlist: string[]): Uint8Ar
   const { words } = normalize(mnemonic);
   const entropy = decodeWords(words, wordlist);
   aentropy(entropy);
-  return entropy as Uint8Array<ArrayBuffer>;
+  return entropy;
 }
 
 /**
@@ -194,7 +194,7 @@ export function mnemonicToEntropy(mnemonic: string, wordlist: string[]): Uint8Ar
  */
 export function entropyToMnemonic(entropy: Uint8Array, wordlist: string[]): string {
   aentropy(entropy);
-  const words = encodeWords(entropy as Uint8Array, wordlist);
+  const words = encodeWords(entropy, wordlist);
   return words.join(isJapanese(wordlist) ? '\u3000' : ' ');
 }
 
@@ -255,7 +255,7 @@ export function mnemonicToSeed(
   return pbkdf2Async(sha512, normalize(mnemonic).nfkd, psalt(passphrase), {
     c: 2048,
     dkLen: 64,
-  }) as Promise<Uint8Array<ArrayBuffer>>;
+  });
 }
 
 /**
@@ -277,7 +277,7 @@ export function mnemonicToSeedSync(mnemonic: string, passphrase = ''): Uint8Arra
   return pbkdf2(sha512, normalize(mnemonic).nfkd, psalt(passphrase), {
     c: 2048,
     dkLen: 64,
-  }) as Uint8Array<ArrayBuffer>;
+  });
 }
 
 /**
@@ -303,5 +303,5 @@ export function mnemonicToSeedWebcrypto(
   return pbkdf2web(sha512web, normalize(mnemonic).nfkd, psalt(passphrase), {
     c: 2048,
     dkLen: 64,
-  }) as Promise<Uint8Array<ArrayBuffer>>;
+  });
 }
