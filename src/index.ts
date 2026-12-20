@@ -69,7 +69,7 @@ function aentropy(ent: Uint8Array) {
  */
 export function generateMnemonic(wordlist: string[], strength: number = 128): string {
   anumber(strength);
-  if (strength % 32 !== 0 || strength > 256) throw new RangeError('Invalid entropy');
+  if (strength < 128 || strength > 256 || strength % 32 !== 0) throw new RangeError('Invalid entropy');
   return entropyToMnemonic(randomBytes(strength / 8), wordlist);
 }
 

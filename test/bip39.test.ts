@@ -714,4 +714,10 @@ describe('BIP39', () => {
   });
 });
 
+it('generateMnemonic rejects strength below 128 bits before calling randomBytes', () => {
+  for (const s of [-32, 0, 32, 64, 96]) {
+    throws(() => generateMnemonic(english, s), /Invalid entropy/);
+  }
+});
+
 it.runWhen(import.meta.url);
